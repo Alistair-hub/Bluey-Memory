@@ -93,6 +93,11 @@ button{font-family:inherit}
 @keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
 .conf span{position:absolute;top:-40px;font-size:22px;animation:fall linear forwards}
+.instbar{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:400;background:#fff;border:2.5px solid #88CFF4;border-radius:16px;box-shadow:0 8px 28px rgba(0,40,120,.25);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.instbar .it{flex:1;font-size:13px;font-weight:700;color:#27506E;line-height:1.45}
+.instbar .it b{color:#0A5CB8}
+.instbar .ix{background:#F0F4F8;border:1.5px solid #C8D8E8;border-radius:50%;width:28px;height:28px;font-size:13px;font-weight:900;color:#5080A0;cursor:pointer;flex-shrink:0}
+.instbar .ib{background:linear-gradient(145deg,#48C0F0,#0C70D8);color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -373,6 +378,32 @@ function removeImage(ev,id){ev.stopPropagation();delete customImages[id];saveI()
 function removeAll(){customImages={};saveI();render();}
 
 render();
+/* ---- Install helper banner ---- */
+(function(){
+  var standalone=(window.navigator.standalone===true)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+  if(standalone)return;
+  if(localStorage.getItem('bmem-inst-dismissed'))return;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var deferred=null;
+  function dismiss(){var b=document.getElementById('instbar');if(b)b.remove();localStorage.setItem('bmem-inst-dismissed','1')}
+  window.instDismiss=dismiss;
+  window.instGo=function(){if(deferred){deferred.prompt();deferred=null;dismiss()}};
+  function show(html){
+    if(document.getElementById('instbar'))return;
+    var d=document.createElement('div');d.id='instbar';d.className='instbar';d.innerHTML=html;
+    document.body.appendChild(d);
+  }
+  if(isIOS){
+    setTimeout(function(){
+      show('<div class="it">🐾 <b>Install this game:</b> tap the <b>Share</b> button <span style="font-size:15px">⎋</span> below, then <b>"Add to Home Screen"</b></div><button class="ix" onclick="instDismiss()">✕</button>');
+    },1500);
+  }else{
+    window.addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault();deferred=e;
+      show('<div class="it">🐾 <b>Install this game</b> on your device for fullscreen play, online or offline!</div><button class="ib" onclick="instGo()">Install</button><button class="ix" onclick="instDismiss()">✕</button>');
+    });
+  }
+})();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 
 </script>
