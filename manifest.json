@@ -1,0 +1,16 @@
+{
+ "name": "Bluey Memory",
+ "short_name": "Bluey Memory",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#9EE4FC",
+ "theme_color": "#48C0F0",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
